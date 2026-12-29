@@ -95,7 +95,7 @@ class CartServiceTest {
     void addToCart_ShouldCreateNewCartDetail_WhenProductNotInCart() {
         // Given
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
-        when(productRepository.findById(1L)).thenReturn(Optional.of(productDetail));
+        when(productRepository.findActiveDetailById(1L)).thenReturn(Optional.of(productDetail));
         when(cartDetailRepository.findByUserIdAndProductDetailId(1L, 1L)).thenReturn(Optional.empty());
 
         CartDetail savedCartDetail = CartDetail.builder()
@@ -116,7 +116,7 @@ class CartServiceTest {
         assertEquals(1L, response.getProductDetailId());
         assertEquals("Áo thun test", response.getProductTitle());
         assertEquals("Đỏ", response.getColorName());
-        assertEquals("Medium", response.getSizeName());
+        assertEquals("M", response.getSizeName());
         assertEquals(BigDecimal.valueOf(299000), response.getPrice());
         assertEquals(2, response.getQuantity());
         assertEquals(10, response.getAvailableQuantity());
@@ -128,14 +128,14 @@ class CartServiceTest {
     void addToCart_ShouldThrowException_WhenProductNotFound() {
         // Given
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
-        when(productRepository.findById(1L)).thenReturn(Optional.empty());
+        when(productRepository.findActiveDetailById(1L)).thenReturn(Optional.empty());
 
         // When & Then
         ErrorException exception = assertThrows(ErrorException.class, () -> {
             cartService.addToCart("test@example.com", addToCartRequest);
         });
 
-        assertEquals("Không tìm thấy sản phẩm với ID: 1", exception.getMessage());
+        assertEquals("Product not found or inactive with ID: 1", exception.getMessage());
     }
 
     @Test
@@ -144,15 +144,14 @@ class CartServiceTest {
         addToCartRequest.setQuantity(15); // Vượt quá số lượng tồn kho (10)
 
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
-        when(productRepository.findById(1L)).thenReturn(Optional.of(productDetail));
-        when(cartDetailRepository.findByUserIdAndProductDetailId(1L, 1L)).thenReturn(Optional.empty());
+        when(productRepository.findActiveDetailById(1L)).thenReturn(Optional.of(productDetail));
 
         // When & Then
         ErrorException exception = assertThrows(ErrorException.class, () -> {
             cartService.addToCart("test@example.com", addToCartRequest);
         });
 
-        assertTrue(exception.getMessage().contains("vượt quá số lượng tồn kho"));
+        assertTrue(exception.getMessage().contains("exceeds available stock"));
     }
 
     @Test
@@ -173,7 +172,7 @@ class CartServiceTest {
                 .build();
 
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
-        when(productRepository.findById(1L)).thenReturn(Optional.of(productDetail));
+        when(productRepository.findActiveDetailById(1L)).thenReturn(Optional.of(productDetail));
         when(cartDetailRepository.findByUserIdAndProductDetailId(1L, 1L)).thenReturn(Optional.of(existingCartDetail));
         when(cartDetailRepository.save(any(CartDetail.class))).thenReturn(updatedCartDetail);
 
@@ -198,7 +197,7 @@ class CartServiceTest {
             cartService.addToCart("test@example.com", addToCartRequest);
         });
 
-        assertEquals("Không tìm thấy user", exception.getMessage());
+        assertEquals("User not found", exception.getMessage());
     }
 }
 

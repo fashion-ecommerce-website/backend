@@ -1,10 +1,13 @@
 package com.spring.fit.backend.user.service.impl;
 
 import com.spring.fit.backend.common.exception.ErrorException;
+import com.spring.fit.backend.product.service.ProductService;
 import com.spring.fit.backend.security.domain.entity.UserEntity;
 import com.spring.fit.backend.security.repository.UserRepository;
 import com.spring.fit.backend.user.domain.dto.request.UpdateUserRequest;
 import com.spring.fit.backend.user.domain.dto.response.UserResponse;
+import com.spring.fit.backend.user.repository.UserRankRepository;
+import com.spring.fit.backend.user.service.RecentViewService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -22,6 +25,15 @@ class UserServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private RecentViewService recentViewService;
+
+    @Mock
+    private ProductService productService;
+
+    @Mock
+    private UserRankRepository userRankRepository;
 
     @InjectMocks
     private UserServiceImpl userService;

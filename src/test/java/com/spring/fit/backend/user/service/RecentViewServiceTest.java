@@ -68,8 +68,8 @@ class RecentViewServiceTest {
 
     @Test
     void testAddViewed_ShouldRemoveOldestWhenExceedLimit() {
-        // Given - đã có 4 phần tử (vượt quá limit = 3)
-        when(zSetOperations.zCard(anyString())).thenReturn(4L);
+        // Given - đã có 13 phần tử (vượt quá limit = 12)
+        when(zSetOperations.zCard(anyString())).thenReturn(13L);
 
         // When
         recentViewService.addViewed(userId, productId4);
@@ -90,7 +90,7 @@ class RecentViewServiceTest {
 
         // Then
         assertTrue(result.isEmpty());
-        verify(zSetOperations).reverseRange("recent:prod:123", 0, 2); // LIMIT - 1 = 2
+        verify(zSetOperations).reverseRange("recent:prod:123", 0, 11); // LIMIT - 1 = 11
     }
 
     @Test
@@ -109,7 +109,7 @@ class RecentViewServiceTest {
         // Then
         assertEquals(3, result.size());
         assertEquals(List.of(3L, 1L, 2L), result);
-        verify(zSetOperations).reverseRange("recent:prod:123", 0, 2);
+        verify(zSetOperations).reverseRange("recent:prod:123", 0, 11);
     }
 
     @Test
