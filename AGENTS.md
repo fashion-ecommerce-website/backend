@@ -84,6 +84,7 @@ Các business module nằm trực tiếp dưới `src/main/java/com/spring/fit/b
 | **Branch Naming** | `feat/<kebab-case>` · `fix/<kebab-case>` · `refactor/<kebab-case>` · `chore/<kebab-case>` · `test/<kebab-case>` |
 | **Commit Format** | Conventional Commits: `feat: ...`, `fix: ...`, `test: ...`, `refactor: ...`, `chore: ...`, `ci: ...` |
 | **PR Creation** | Dùng GitHub CLI (`gh pr create --base main`), ghi rõ tóm tắt thay đổi, ảnh hưởng API/DB và kết quả test |
+| **Post-Merge Cleanup** | Tự động xóa branch sau khi PR được merge (repo bật **Automatically delete head branches**; nếu merge bằng CLI luôn truyền `gh pr merge --delete-branch`) |
 
 > [!CAUTION]
 > - **Không bao giờ** commit hoặc push trực tiếp lên `main`.
