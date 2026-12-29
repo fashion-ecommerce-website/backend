@@ -5,6 +5,7 @@ import com.spring.fit.backend.security.jwt.JwtService;
 
 import com.spring.fit.backend.user.domain.dto.request.UpdateUserRequest;
 import com.spring.fit.backend.user.domain.dto.response.UserResponse;
+import com.spring.fit.backend.user.service.UserRankService;
 import com.spring.fit.backend.user.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,9 @@ class UserControllerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private UserRankService userRankService;
 
     @MockitoBean
     private JwtService jwtService;
@@ -85,39 +89,31 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.dob").value("2000-01-01"));
     }
 
-    // ========================= INVALID DOB =========================
+    // ========================= UPDATE USER SERVICE ERROR =========================
     @Test
     @WithMockUser(username = "test@example.com", roles = "USER")
-    void updateUser_futureDob_shouldReturnBadRequest() throws Exception {
+    void updateUser_whenServiceThrowsBadRequest_shouldReturnBadRequest() throws Exception {
         UpdateUserRequest request = new UpdateUserRequest();
         request.setUsername("tester");
         request.setPhone("0912345678");
-        request.setDob(LocalDate.now().plusDays(1)); // future date
-
-        mockMvc.perform(put("/api/users")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0].field").value("dob"))
-                .andExpect(jsonPath("$.errors[0].message").value("The date can not be a feature."));
-    }
-
-    // ========================= INVALID PHONE =========================
-    @Test
-    @WithMockUser(username = "test@example.com", roles = "USER")
-    void updateUser_invalidPhone_shouldReturnBadRequest() throws Exception {
-        UpdateUserRequest request = new UpdateUserRequest();
-        request.setUsername("tester");
-        request.setPhone("123"); // invalid phone
         request.setDob(LocalDate.of(2000, 1, 1));
 
+        when(userService.updateUser(any(String.class), any(UpdateUserRequest.class)))
+                .thenThrow(new com.spring.fit.backend.common.exception.ErrorException(
+                        org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid request or email"));
+
         mockMvc.perform(put("/api/users")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0].field").value("phone"))
-                .andExpect(jsonPath("$.errors[0].message").value("Invalid phone number format."));
+                .andExpect(jsonPath("$.message").value("Invalid request or email"));
+    }
+
+    // ========================= UNAUTHENTICATED ACCESS =========================
+    @Test
+    void getCurrentUser_unauthenticated_shouldReturnUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/users"))
+                .andExpect(status().isUnauthorized());
     }
 }

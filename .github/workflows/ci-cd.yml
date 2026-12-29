@@ -1,19 +1,47 @@
-name: CI/CD Pipeline - Auto Deploy to AWS EC2
+name: CI/CD Pipeline - Quality Gate & Auto Deploy to AWS EC2
 
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
-  deploy:
-    name: Deploy to AWS EC2
+  # ====================================================================
+  # STAGE 1: CI (Continuous Integration) - Quality Gate
+  # Verify Java 21 compilation, full regression test suite, and packaging
+  # ====================================================================
+  ci-quality-gate:
+    name: "Stage 1: CI - Build, Test & Verify"
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout source code
         uses: actions/checkout@v4
 
+      - name: Set up JDK 21 (Eclipse Temurin) with Maven Cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build, Run Regression Tests, and Package (Quality Gate)
+        run: mvn -B clean package
+
+  # ====================================================================
+  # STAGE 2: CD (Continuous Deployment) - Deploy to AWS EC2
+  # Only runs if Stage 1 (ci-quality-gate) succeeds on branch 'main'
+  # ====================================================================
+  cd-deploy:
+    name: "Stage 2: CD - Deploy to AWS EC2"
+    runs-on: ubuntu-latest
+    needs: ci-quality-gate
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
       - name: Deploy to EC2 via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
