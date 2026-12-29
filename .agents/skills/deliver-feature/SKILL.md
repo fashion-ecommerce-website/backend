@@ -87,6 +87,7 @@ Follow this procedure whenever implementing a requirement or bug fix from start 
   ```powershell
   gh pr create --base main --title "<type>: <concise title>" --body "<structured PR description>"
   ```
+- **Auto-delete branch after merge:** PR branches must be deleted automatically once merged (ensure GitHub repo setting *Automatically delete head branches* is enabled; if asked to merge via CLI, always pass `--delete-branch`, e.g. `gh pr merge <pr-number> --squash --delete-branch`).
 - Report back to the user with:
   - PR link
   - Concise summary of changes
