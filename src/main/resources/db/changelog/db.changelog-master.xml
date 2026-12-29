@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!-- Create Database Schema (Tables, Indexes, Sequences, Extensions) -->
+    <!-- v0.0.0: Core Database Schema (Tables, Sequences, Constraints, Indexes) -->
     <changeSet id="create-schema-initial" author="fit-system">
         <preConditions onFail="MARK_RAN">
             <not>
@@ -15,20 +15,13 @@
         <sqlFile path="db/changelog/changes/v0.0.0_create_schema.sql" relativeToChangelogFile="false"/>
     </changeSet>
 
-    <!-- Seed Luxury Catalog Data (Dior, Chanel, YSL, LV, Gucci, Prada, Hermès) -->
-    <include file="db/changelog/changes/v1.0.0_seed_luxury_data.sql" relativeToChangelogFile="false"/>
-    <include file="db/changelog/changes/v1.0.1_expanded_luxury_catalog.sql" relativeToChangelogFile="false"/>
-    <include file="db/changelog/changes/v1.0.2_seed_luxury_subcategories.sql" relativeToChangelogFile="false"/>
-    <include file="db/changelog/changes/v1.0.3_expanded_subcategory_20_items.sql" relativeToChangelogFile="false"/>
-    <!-- v1.0.4: 520 real luxury products with unique Unsplash photo per product (zero URL duplication) -->
-    <include file="db/changelog/changes/v1.0.4_real_luxury_unique_photos.sql" relativeToChangelogFile="false"/>
-    <!-- v1.0.5: Performance indexes for product filtering, JOIN, ORDER BY columns -->
-    <include file="db/changelog/changes/v1.0.5_performance_indexes.sql" relativeToChangelogFile="false"/>
-    <!-- v1.0.6: Seed default system roles and user ranks -->
-    <include file="db/changelog/changes/v1.0.6_seed_roles_and_ranks.sql" relativeToChangelogFile="false"/>
-    <!-- v1.0.7: Seed default admin user (admin@fit.com) -->
-    <include file="db/changelog/changes/v1.0.7_seed_admin_user.sql" relativeToChangelogFile="false"/>
-    <!-- v1.0.8: Drop RAG and vector store tables (rag_documents, vector_store) -->
-    <include file="db/changelog/changes/v1.0.8_drop_rag_tables.sql" relativeToChangelogFile="false"/>
+    <!-- v1.0.0: Master Data (Roles, Ranks, Default Admin & Customer, Category Tree, Colors, Sizes + Sequence Sync) -->
+    <include file="db/changelog/changes/v1.0.0_seed_master_data.sql" relativeToChangelogFile="false"/>
+
+    <!-- v1.0.1: Curated Luxury Catalog (52 Products, Verified Unique HTTP-200 Images, Multi-Size/Color Variants + Sequence Sync) -->
+    <include file="db/changelog/changes/v1.0.1_seed_catalog_products.sql" relativeToChangelogFile="false"/>
+
+    <!-- v1.0.2: Performance Indexes for Filtering, Joins, and Sorting -->
+    <include file="db/changelog/changes/v1.0.2_performance_indexes.sql" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
